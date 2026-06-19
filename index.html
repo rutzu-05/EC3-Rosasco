@@ -116,9 +116,31 @@
             <p class="cart-empty-message">¡El carrito está vacío!</p>
         </div>
         <div class="cart-footer">
-            <div class="cart-total-section">
-                <span>Total:</span>
-                <span id="cart-total">$0.00 USD</span>
+            <!-- Sección de Cupones -->
+            <div class="cart-coupon-section">
+                <input type="text" id="cart-coupon-input" placeholder="INGRESA CUPÓN" autocomplete="off">
+                <button type="button" id="cart-coupon-btn">Aplicar</button>
+            </div>
+            <div id="cart-coupon-msg" class="cart-coupon-message"></div>
+
+            <!-- Desglose de Precios -->
+            <div class="cart-bill-section">
+                <div class="bill-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">$0.00 USD</span>
+                </div>
+                <div class="bill-row discount-row" id="row-discount" style="display: none;">
+                    <span>Descuento:</span>
+                    <span id="cart-discount">-$0.00 USD</span>
+                </div>
+                <div class="bill-row">
+                    <span>IGV (18%):</span>
+                    <span id="cart-igv">$0.00 USD</span>
+                </div>
+                <div class="bill-row total-row">
+                    <span>Total:</span>
+                    <span id="cart-total">$0.00 USD</span>
+                </div>
             </div>
             <button id="btn-checkout" class="btn-checkout" type="button">Comprar (Insert Coin)</button>
         </div>

@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     // State
     let cart = JSON.parse(localStorage.getItem('retrozone_cart')) || [];
+    let appliedCoupon = localStorage.getItem('retrozone_coupon') || '';
 
     // DOM Elements
     const cartSidebar = document.getElementById('cart-sidebar');
@@ -8,9 +9,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const cartToggleBtn = document.getElementById('cart-toggle-btn');
     const cartCloseBtn = document.getElementById('cart-close-btn');
     const cartItemsContainer = document.getElementById('cart-items');
-    const cartTotalElement = document.getElementById('cart-total');
     const cartCountElement = document.getElementById('cart-count');
     const checkoutBtn = document.getElementById('btn-checkout');
+
+    // Cart Bill Elements
+    const cartSubtotalElement = document.getElementById('cart-subtotal');
+    const cartDiscountRow = document.getElementById('row-discount');
+    const cartDiscountElement = document.getElementById('cart-discount');
+    const cartIgvElement = document.getElementById('cart-igv');
+    const cartTotalElement = document.getElementById('cart-total');
+
+    // Coupon Elements
+    const couponInput = document.getElementById('cart-coupon-input');
+    const couponApplyBtn = document.getElementById('cart-coupon-btn');
+    const couponMsg = document.getElementById('cart-coupon-msg');
 
     // Attach Event Listeners to "Añadir al carrito" buttons
     const addButtons = document.querySelectorAll('.tarjeta-juego button');
@@ -40,6 +52,44 @@ document.addEventListener('DOMContentLoaded', () => {
     cartCloseBtn.addEventListener('click', closeCart);
     cartOverlay.addEventListener('click', closeCart);
 
+    // Coupon Apply Event Listener
+    couponApplyBtn.addEventListener('click', () => {
+        applyCouponCode(couponInput.value);
+    });
+
+    // Support applying coupon when pressing Enter
+    couponInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            applyCouponCode(couponInput.value);
+        }
+    });
+
+    function applyCouponCode(code) {
+        const cleanedCode = code.trim().toUpperCase();
+        if (cleanedCode === '') {
+            showCouponMessage('Ingresa un código.', 'error');
+            return;
+        }
+
+        if (cleanedCode === 'RETRO10' || cleanedCode === 'NEOGEO20') {
+            appliedCoupon = cleanedCode;
+            localStorage.setItem('retrozone_coupon', appliedCoupon);
+            const discountPercent = cleanedCode === 'RETRO10' ? '10%' : '20%';
+            showCouponMessage(`¡Cupón ${cleanedCode} aplicado (-${discountPercent})!`, 'success');
+            saveAndRender();
+        } else {
+            showCouponMessage('Cupón no válido.', 'error');
+            appliedCoupon = '';
+            localStorage.removeItem('retrozone_coupon');
+            saveAndRender();
+        }
+    }
+
+    function showCouponMessage(msg, type) {
+        couponMsg.innerText = msg;
+        couponMsg.className = 'cart-coupon-message ' + type;
+    }
+
     // Checkout button
     checkoutBtn.addEventListener('click', () => {
         if (cart.length === 0) {
@@ -47,8 +97,19 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const subtotal = calculateSubtotal();
+        const discount = calculateDiscount(subtotal);
+        const baseImponible = subtotal - discount;
+        const igv = calculateIgv(baseImponible);
+        const total = baseImponible + igv;
+
         // Retro Arcade completion prompt
-        alert(`🎮 ¡GRACIAS POR TU COMPRA EN RETROZONE! 🎮\n\nTotal facturado: $${calculateTotal()} USD\n\nInsert Coin para continuar...`);
+        alert(`🎮 ¡GRACIAS POR TU COMPRA EN RETROZONE! 🎮\n\n` +
+              `Subtotal: $${subtotal.toFixed(2)} USD\n` +
+              (discount > 0 ? `Descuento (${appliedCoupon}): -$${discount.toFixed(2)} USD\n` : '') +
+              `IGV (18%): $${igv.toFixed(2)} USD\n` +
+              `Total facturado: $${total.toFixed(2)} USD\n\n` +
+              `Insert Coin para continuar...`);
         clearCart();
         closeCart();
     });
@@ -91,11 +152,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function clearCart() {
         cart = [];
+        appliedCoupon = '';
+        localStorage.removeItem('retrozone_cart');
+        localStorage.removeItem('retrozone_coupon');
+        if (couponInput) couponInput.value = '';
+        if (couponMsg) {
+            couponMsg.innerText = '';
+            couponMsg.className = 'cart-coupon-message';
+        }
         saveAndRender();
     }
 
-    function calculateTotal() {
-        return cart.reduce((acc, item) => acc + (item.price * item.quantity), 0).toFixed(2);
+    function calculateSubtotal() {
+        return cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+    }
+
+    function getDiscountPercent() {
+        if (appliedCoupon === 'RETRO10') return 0.10;
+        if (appliedCoupon === 'NEOGEO20') return 0.20;
+        return 0.0;
+    }
+
+    function calculateDiscount(subtotal) {
+        return subtotal * getDiscountPercent();
+    }
+
+    function calculateIgv(base) {
+        return base * 0.18;
     }
 
     function calculateItemCount() {
@@ -193,8 +276,37 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.addEventListener('click', () => removeFromCart(btn.dataset.id));
         });
 
-        // Update Total
-        cartTotalElement.innerText = `$${calculateTotal()} USD`;
+        // Update detailed calculations
+        const subtotal = calculateSubtotal();
+        const discount = calculateDiscount(subtotal);
+        const baseImponible = subtotal - discount;
+        const igv = calculateIgv(baseImponible);
+        const total = baseImponible + igv;
+
+        cartSubtotalElement.innerText = `$${subtotal.toFixed(2)} USD`;
+        
+        if (discount > 0) {
+            cartDiscountElement.innerText = `-$${discount.toFixed(2)} USD`;
+            cartDiscountRow.style.display = 'flex';
+        } else {
+            cartDiscountRow.style.display = 'none';
+        }
+        
+        cartIgvElement.innerText = `$${igv.toFixed(2)} USD`;
+        cartTotalElement.innerText = `$${total.toFixed(2)} USD`;
+
+        // Synchronize coupon elements
+        if (appliedCoupon) {
+            couponInput.value = appliedCoupon;
+            const percentLabel = appliedCoupon === 'RETRO10' ? '10%' : '20%';
+            couponMsg.innerText = `Cupón activo: ${appliedCoupon} (-${percentLabel})`;
+            couponMsg.className = 'cart-coupon-message success';
+        } else {
+            if (!couponInput.value) {
+                couponMsg.innerText = '';
+                couponMsg.className = 'cart-coupon-message';
+            }
+        }
     }
 
     // Initial render on load
