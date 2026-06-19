@@ -1,0 +1,404 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap');
+
+/* Reset and Core Variables */
+:root {
+    --bg-color: #080315;
+    --panel-bg: rgba(20, 11, 38, 0.75);
+    --text-color: #f5f0fa;
+    --text-muted: #a496c0;
+    
+    /* Neon Colors */
+    --neon-pink: #ff007f;
+    --neon-cyan: #00f0ff;
+    --neon-green: #39ff14;
+    --neon-yellow: #ffea00;
+    --neon-orange: #ff5e00;
+    --neon-purple: #bd00ff;
+
+    --font-arcade: 'Press Start 2P', monospace;
+    --font-tech: 'Share Tech Mono', monospace;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-color);
+    background-image: 
+        radial-gradient(circle at 50% 50%, rgba(26, 10, 56, 0.5) 0%, rgba(8, 3, 21, 1) 80%),
+        linear-gradient(rgba(18, 10, 36, 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 10, 36, 0.3) 1px, transparent 1px);
+    background-size: 100% 100%, 30px 30px, 30px 30px;
+    color: var(--text-color);
+    font-family: var(--font-tech);
+    font-size: 18px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* CRT Scanline Effect (subtle background glow) */
+body::before {
+    content: " ";
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+    background-size: 100% 4px;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0.4;
+}
+
+/* Header & Navigation */
+header {
+    background: rgba(13, 5, 28, 0.9);
+    border-bottom: 3px double var(--neon-purple);
+    box-shadow: 0 4px 20px rgba(189, 0, 255, 0.15);
+    padding: 1.5rem 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+header h1 {
+    font-family: var(--font-arcade);
+    font-size: 2.2rem;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 
+        0 0 5px #fff,
+        0 0 10px var(--neon-purple),
+        0 0 20px var(--neon-purple),
+        0 0 40px var(--neon-purple);
+    animation: neon-flicker 3s infinite alternate;
+}
+
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+}
+
+nav a {
+    font-family: var(--font-arcade);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    position: relative;
+}
+
+nav a:hover, nav a:focus {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan);
+    border-bottom: 2px solid var(--neon-cyan);
+}
+
+/* Main Container */
+main {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+}
+
+/* Section Header */
+#galeria h2 {
+    font-family: var(--font-arcade);
+    font-size: 1.5rem;
+    text-align: center;
+    margin-bottom: 3rem;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px var(--neon-pink);
+    position: relative;
+    display: inline-block;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+#galeria h2::before, #galeria h2::after {
+    content: "::";
+    color: var(--neon-pink);
+    margin: 0 15px;
+    animation: pulse 1.5s infinite alternate;
+}
+
+/* Responsive Grid Gallery */
+.contenedor-galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 2.5rem;
+    padding: 1rem 0;
+}
+
+/* Game Card */
+.tarjeta-juego {
+    background: var(--panel-bg);
+    border: 2px solid var(--card-neon-color, var(--neon-purple));
+    border-radius: 8px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 
+        0 4px 15px rgba(0, 0, 0, 0.5),
+        inset 0 0 15px rgba(var(--card-neon-rgb, 189, 0, 255), 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Neon variables override for each card */
+#juego-1 {
+    --card-neon-color: var(--neon-pink);
+    --card-neon-rgb: 255, 0, 127;
+    --card-gradient: linear-gradient(135deg, #4c0519, #881337);
+}
+
+#juego-2 {
+    --card-neon-color: var(--neon-green);
+    --card-neon-rgb: 57, 255, 20;
+    --card-gradient: linear-gradient(135deg, #064e3b, #065f46);
+}
+
+#juego-3 {
+    --card-neon-color: var(--neon-yellow);
+    --card-neon-rgb: 255, 234, 0;
+    --card-gradient: linear-gradient(135deg, #713f12, #854d0e);
+}
+
+#juego-4 {
+    --card-neon-color: var(--neon-cyan);
+    --card-neon-rgb: 0, 240, 255;
+    --card-gradient: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+}
+
+#juego-5 {
+    --card-neon-color: var(--neon-purple);
+    --card-neon-rgb: 189, 0, 255;
+    --card-gradient: linear-gradient(135deg, #4c1d95, #5b21b6);
+}
+
+#juego-6 {
+    --card-neon-color: var(--neon-orange);
+    --card-neon-rgb: 255, 94, 0;
+    --card-gradient: linear-gradient(135deg, #7c2d12, #9a3412);
+}
+
+/* Hover effects for cards */
+.tarjeta-juego:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 
+        0 12px 25px rgba(0, 0, 0, 0.6),
+        0 0 25px var(--card-neon-color),
+        inset 0 0 20px rgba(var(--card-neon-rgb), 0.3);
+}
+
+/* Card Content styling */
+.tarjeta-juego h3 {
+    font-family: var(--font-arcade);
+    font-size: 0.95rem;
+    color: #fff;
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* Simulated Image Box */
+.caja-imagen-simulada {
+    background: var(--card-gradient, #23153c);
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #fff;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 1.5rem;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+    position: relative;
+    overflow: hidden;
+}
+
+.caja-imagen-simulada::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.15),
+        rgba(0, 0, 0, 0.15) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    pointer-events: none;
+}
+
+.tarjeta-juego:hover .caja-imagen-simulada {
+    border-color: var(--card-neon-color);
+    box-shadow: 
+        inset 0 0 25px rgba(0, 0, 0, 0.8),
+        0 0 10px rgba(var(--card-neon-rgb), 0.3);
+}
+
+/* Price */
+.tarjeta-juego .precio {
+    font-family: var(--font-arcade);
+    font-size: 0.85rem;
+    color: var(--neon-yellow);
+    margin-bottom: 1.5rem;
+    text-shadow: 0 0 4px rgba(255, 234, 0, 0.3);
+}
+
+/* Button */
+.tarjeta-juego button {
+    background: transparent;
+    color: var(--card-neon-color);
+    border: 2px solid var(--card-neon-color);
+    border-radius: 4px;
+    padding: 0.8rem 1rem;
+    font-family: var(--font-arcade);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 100%;
+    outline: none;
+    box-shadow: 0 0 5px rgba(var(--card-neon-rgb), 0.2);
+}
+
+.tarjeta-juego button:hover, .tarjeta-juego button:focus {
+    background: var(--card-neon-color);
+    color: #000;
+    box-shadow: 
+        0 0 15px var(--card-neon-color),
+        0 0 5px #fff;
+    font-weight: bold;
+}
+
+.tarjeta-juego button:active {
+    transform: scale(0.97);
+}
+
+/* Footer */
+footer {
+    border-top: 3px double var(--neon-purple);
+    background: rgba(13, 5, 28, 0.9);
+    padding: 2rem;
+    text-align: center;
+    font-family: var(--font-tech);
+    font-size: 1rem;
+    color: var(--text-muted);
+    margin-top: 5rem;
+    letter-spacing: 1px;
+}
+
+footer p {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Animations */
+@keyframes neon-flicker {
+    0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+        text-shadow: 
+            0 0 5px #fff,
+            0 0 10px var(--neon-purple),
+            0 0 20px var(--neon-purple),
+            0 0 40px var(--neon-purple);
+    }
+    20%, 24%, 55% {
+        text-shadow: none;
+    }
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.6;
+        text-shadow: 0 0 2px var(--neon-pink);
+    }
+    100% {
+        opacity: 1;
+        text-shadow: 0 0 12px var(--neon-pink);
+    }
+}
+
+/* Media Queries for Responsiveness */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem 1rem;
+    }
+
+    header h1 {
+        font-size: 1.8rem;
+    }
+
+    nav ul {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.8rem;
+    }
+
+    main {
+        margin: 2rem auto;
+    }
+
+    #galeria h2 {
+        font-size: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    .contenedor-galeria {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    header h1 {
+        font-size: 1.5rem;
+    }
+
+    .contenedor-galeria {
+        grid-template-columns: 1fr;
+    }
+}
