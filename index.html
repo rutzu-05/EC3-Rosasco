@@ -19,6 +19,7 @@
                 <li><a href="#inicio">Inicio</a></li>
                 <li><a href="#galeria">Catálogo</a></li>
                 <li><a href="#contacto">Contacto</a></li>
+                <li><a href="#" id="cart-toggle-btn" class="nav-cart">Carrito (<span id="cart-count">0</span>)</a></li>
             </ul>
         </nav>
     </header>
@@ -104,6 +105,26 @@
         <p>&copy; 2026 RetroZone. Todos los derechos reservados.</p>
     </footer>
 
+    <!-- Panel Lateral del Carrito -->
+    <div id="cart-overlay" class="cart-overlay"></div>
+    <aside id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h2>Mi Carrito</h2>
+            <button id="cart-close-btn" class="cart-close-btn">&times;</button>
+        </div>
+        <div id="cart-items" class="cart-items-container">
+            <p class="cart-empty-message">¡El carrito está vacío!</p>
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total-section">
+                <span>Total:</span>
+                <span id="cart-total">$0.00 USD</span>
+            </div>
+            <button id="btn-checkout" class="btn-checkout" type="button">Comprar (Insert Coin)</button>
+        </div>
+    </aside>
+
+    <script src="app.js"></script>
 </body>
 
 </html>
